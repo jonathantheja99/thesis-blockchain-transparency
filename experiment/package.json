@@ -1,0 +1,15 @@
+{
+  "name": "experiment",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automated experiment harness — reproduces the thesis metrics comparing System A vs System B.",
+  "scripts": {
+    "run:local": "node run.js --network localhost",
+    "run:sepolia": "node run.js --network sepolia",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ethers": "^6.13.4"
+  }
+}

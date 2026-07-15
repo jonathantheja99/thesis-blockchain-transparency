@@ -1,0 +1,16 @@
+{
+  "name": "egov-blockchain-transparency",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enhancing E-Government Transparency Using Blockchain — System A (centralized Flask) vs System B (Solidity smart contract), with a live dashboard and an experiment harness.",
+  "scripts": {
+    "install:all": "npm --prefix system-b install && npm --prefix experiment install && npm --prefix web install",
+    "test:contract": "npm --prefix system-b test",
+    "deploy:local": "npm --prefix system-b run deploy:local",
+    "experiment": "npm --prefix experiment run run:local",
+    "web": "npm --prefix web run dev",
+    "start": "powershell -ExecutionPolicy Bypass -File scripts/start-all.ps1",
+    "start:sh": "bash scripts/start-all.sh"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,173 @@
+{
+	"info": {
+		"_postman_id": "a14b0c0c-1234-4f56-9abc-rmblockchain02",
+		"name": "RM Blockchain Transparency — System A (Kelompok 14)",
+		"description": "Postman collection for System A, the centralized Flask + SQLite REST API (system-a/app.py).\n\nStart the server first:\n\n    cd system-a && python app.py\n\nIt runs at http://127.0.0.1:5000. Run the LIFECYCLE requests in order (Register -> Verify -> Disburse -> Get recipients), then run any ATTACK request to demonstrate that a centralized system allows silent, untraceable manipulation — the corruption vulnerability the paper contrasts with the blockchain System B. Every attack returns audit_trail: null and traceable: false.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Lifecycle",
+			"item": [
+				{
+					"name": "1. Register recipient (CREATE)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nik\": \"3174012509870001\",\n    \"nama\": \"Budi Santoso\",\n    \"alamat_wallet\": \"0xABC123DEF456\",\n    \"jumlah\": 1200000\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": { "raw": "{{base_url}}/register", "host": ["{{base_url}}"], "path": ["register"] },
+						"description": "Registers a new aid recipient (status Registered). Returns the created record with HTTP 201."
+					},
+					"response": []
+				},
+				{
+					"name": "2. Verify recipient",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": { "raw": "{{base_url}}/verify/1", "host": ["{{base_url}}"], "path": ["verify", "1"] },
+						"description": "Advances record id=1 to status Verified."
+					},
+					"response": []
+				},
+				{
+					"name": "3. Disburse funds",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": { "raw": "{{base_url}}/disburse/1", "host": ["{{base_url}}"], "path": ["disburse", "1"] },
+						"description": "Advances record id=1 to status Disbursed."
+					},
+					"response": []
+				},
+				{
+					"name": "4. Get all recipients (READ)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{base_url}}/recipients", "host": ["{{base_url}}"], "path": ["recipients"] },
+						"description": "Returns all recipient records currently in the SQLite database. (Alias: /transactions)"
+					},
+					"response": []
+				},
+				{
+					"name": "5. Audit (there is none)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{base_url}}/audit", "host": ["{{base_url}}"], "path": ["audit"] },
+						"description": "Returns audit_trail: null — System A keeps no history, so changes are untraceable. This is the vulnerability."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Attacks (corruption demos)",
+			"item": [
+				{
+					"name": "S1. Alter amount (embezzlement)",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"jumlah_baru\": 1\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": { "raw": "{{base_url}}/manipulate/amount/1", "host": ["{{base_url}}"], "path": ["manipulate", "amount", "1"] },
+						"description": "Silently changes the aid amount of record id=1. Succeeds with no trace."
+					},
+					"response": []
+				},
+				{
+					"name": "S2. Redirect wallet (fund diversion)",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"alamat_wallet_baru\": \"0xHACKER999\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": { "raw": "{{base_url}}/manipulate/wallet/1", "host": ["{{base_url}}"], "path": ["manipulate", "wallet", "1"] },
+						"description": "Silently redirects record id=1 to an attacker wallet."
+					},
+					"response": []
+				},
+				{
+					"name": "S3. Delete/hide record (ghost removal)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": { "raw": "{{base_url}}/manipulate/delete/1", "host": ["{{base_url}}"], "path": ["manipulate", "delete", "1"] },
+						"description": "Deletes record id=1 with no trace."
+					},
+					"response": []
+				},
+				{
+					"name": "S4. Insert fake beneficiary (ghost recipient)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nik\": \"0000000000000000\",\n    \"nama\": \"GHOST\",\n    \"alamat_wallet\": \"0xGHOST\",\n    \"jumlah\": 9999999\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": { "raw": "{{base_url}}/manipulate/insert", "host": ["{{base_url}}"], "path": ["manipulate", "insert"] },
+						"description": "Inserts a forged, already-disbursed recipient with no authorization and no trace."
+					},
+					"response": []
+				},
+				{
+					"name": "S5. Post-disbursement edit (cover-up)",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"jumlah_baru\": 1,\n    \"alamat_wallet_baru\": \"0xHACKER999\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": { "raw": "{{base_url}}/manipulate/post-disburse/1", "host": ["{{base_url}}"], "path": ["manipulate", "post-disburse", "1"] },
+						"description": "Rewrites an already-disbursed record id=1 after payout, with no trace."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Housekeeping",
+			"item": [
+				{
+					"name": "Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] },
+						"description": "Server status; note has_audit_trail: false."
+					},
+					"response": []
+				},
+				{
+					"name": "Reset database",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": { "raw": "{{base_url}}/reset", "host": ["{{base_url}}"], "path": ["reset"] },
+						"description": "Clears the SQLite database so a demo can be repeated from a clean slate."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{ "key": "base_url", "value": "http://127.0.0.1:5000", "type": "string" }
+	]
+}

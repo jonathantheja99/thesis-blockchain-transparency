@@ -1,0 +1,54 @@
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Flask
+instance/
+.webassets-cache
+system-a/*.db
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js
+web/.next/
+web/out/
+next-env.d.ts
+
+# Hardhat
+system-b/artifacts/
+system-b/cache/
+system-b/typechain-types/
+
+# Environment secrets
+.env
+*.env
+!.env.example
+
+# Generated deployment + results artifacts (regenerated on demand)
+shared/deployment.*.json
+shared/deployment.latest.json
+shared/DanaBantuan.abi.json
+web/public/deployment.json
+web/public/metrics.latest.json
+experiment/results/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# TypeScript build cache
+*.tsbuildinfo
+web/*.tsbuildinfo
